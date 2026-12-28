@@ -1,0 +1,61 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>شیشه‌گپ</title>
+<style>
+:root{--t:#08232b;--g:#ffffff55;--e:#ffffffb0;--bg:#bfe9e2;--a:#007a6c;--sp:cubic-bezier(.3,1.5,.5,1)}
+body.dark{--t:#eafffb;--g:#ffffff17;--e:#ffffff38;--bg:#071a22;--a:#3fe0c5}
+*{box-sizing:border-box;margin:0;font-family:Vazirmatn,system-ui,Tahoma;color:var(--t)}
+html,body{height:100%;overflow:hidden}body{background:var(--bg)}
+i{position:fixed;width:70vmin;height:70vmin;border-radius:50%;filter:blur(30px);opacity:.6;animation:f 14s ease-in-out infinite alternate}
+@keyframes f{to{transform:translate(20vw,15vh) scale(1.2)}}
+.glass{background:var(--g);backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);border:1px solid var(--e);box-shadow:inset 0 1px 1px var(--e),inset 0 -8px 20px #ffffff14,0 8px 28px #0002}
+#app{position:relative;height:100%;max-width:600px;margin:auto}
+#main{height:100%;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 14px 120px}
+h1{font-size:30px;padding:0 6px 14px}
+.row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:26px;margin-bottom:9px;cursor:pointer;transition:transform .4s var(--sp);width:100%;text-align:right;font-size:15px}
+.row:active,button:active{transform:scale(.95)}
+.av{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(140deg,#6ff2d0,#4aa8ff);color:#052}
+small{display:block;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row div:last-child{min-width:0}
+button,input{font-size:15px;border-radius:99px;padding:11px 18px}button{cursor:pointer;transition:transform .4s var(--sp)}input{outline:none;flex:1;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--a)}
+nav{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:572px;margin:auto;display:flex;border-radius:99px;padding:6px}
+nav button{flex:1;background:none;border:0;z-index:1;font-size:20px;padding:6px}nav span{display:block;font-size:11px}
+#pill{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/4);border-radius:99px;transition:transform .55s var(--sp),scale .25s}
+#chat{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));z-index:3;transform:scale(.6) translateY(60%);opacity:0;pointer-events:none;border-radius:44px;transition:.5s var(--sp)}
+#chat.on{transform:none;opacity:1;pointer-events:auto;border-radius:0}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:12px 2px}
+.m{max-width:80%;padding:9px 14px;border-radius:22px;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+.m.me{background:#38d9b055}.m.new{animation:pop .5s var(--sp)}@keyframes pop{from{transform:scale(.4) translateY(30px);opacity:0}}
+header,form{display:flex;gap:8px;align-items:center}header{border-radius:99px;padding:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<i style="background:#35d6a8;top:-10vh;right:-15vw"></i><i style="background:#5b9dff;bottom:-5vh;left:-20vw"></i>
+<div id="app"><div id="main"></div>
+<nav class="glass"><div id="pill" class="glass"></div></nav>
+<section id="chat"><header class="glass"><button class="glass" id="back" aria-label="بازگشت">›</button><b id="who"></b></header><div id="msgs"></div>
+<form id="f"><input class="glass" id="in" placeholder="پیام" autocomplete="off"><button class="glass">ارسال</button></form></section></div>
+<script>
+const $=s=>document.querySelector(s),K='glassgap';
+let S={chats:[{n:'یادداشت‌های من',m:[{t:'سلام! هر چیزی اینجا بنویسی روی همین دستگاه می‌ماند.',me:0,d:Date.now()}]}],status:[],dark:false,auto:false},tab=0,cur=null;
+try{S=JSON.parse(localStorage.getItem(K))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e};
+const time=d=>new Date(d).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+function row(icon,title,sub,fn){const b=el('button','row glass'),d=el('div');d.append(el('b','',title),el('small','',sub));b.append(el('div','av',icon),d);b.onclick=fn;$('#main').append(b)}
+function adder(ph,fn){const f=el('form'),i=el('input','glass');i.placeholder=ph;f.style.marginBottom='12px';f.append(i,el('button','glass','افزودن'));f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(v){fn(v);save();render()}};$('#main').append(f)}
+const T=[['💬','چت‌ها'],['⭕','وضعیت'],['👥','مخاطبین'],['⚙️','تنظیمات']];
+function render(){const M=$('#main');M.replaceChildren(el('h1','',T[tab][1]));document.body.classList.toggle('dark',S.dark);
+if(tab==0)S.chats.forEach(c=>{const l=c.m.at(-1);row(c.n[0],c.n,l?l.t:'هنوز پیامی نیست',()=>open(c))});
+if(tab==1){adder('وضعیت تازه',v=>S.status.unshift({t:v,d:Date.now()}));S.status.forEach(s=>row('✨',s.t,time(s.d),null))}
+if(tab==2){adder('نام مخاطب',v=>S.chats.push({n:v,m:[]}));S.chats.forEach(c=>row(c.n[0],c.n,'برای گفتگو لمس کن',()=>open(c)))}
+if(tab==3){row('🌓','حالت تیره',S.dark?'روشن است':'خاموش است',()=>{S.dark=!S.dark;save();render()});
+row('🤖','پاسخ آزمایشی',S.auto?'روشن است':'خاموش است',()=>{S.auto=!S.auto;save();render()});
+let ask=0;row('🗑️','پاک کردن همهٔ داده‌ها','دو بار لمس کن',e=>{if(++ask>1){try{localStorage.removeItem(K)}catch(x){}location.reload()}e.currentTarget.querySelector('small').textContent='برای تأیید دوباره لمس کن'})}}
+function bubble(m,isNew){const b=el('div','m glass'+(m.me?' me':'')+(isNew?' new':''),m.t);b.append(el('small','',time(m.d)));$('#msgs').append(b);$('#msgs').scrollTop=1e9}
+function open(c){cur=c;$('#who').textContent=c.n;$('#msgs').replaceChildren();c.m.forEach(m=>bubble(m));$('#chat').classList.add('on');history.pushState(1,'')}
+onpopstate=()=>{$('#chat').classList.remove('on');cur=null;render()};
+$('#back').onclick=()=>history.back();
+function add(c,t,me){const m={t,me,d:Date.now()};c.m.push(m);save();if(cur===c)bubble(m,1)}
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#in').value.trim(),c=cur;if(!t||!c)return;$('#in').value='';add(c,t,1);if(S.auto)setTimeout(()=>add(c,'دریافت شد 👍 (پاسخ آزمایشی)',0),800)};
+T.forEach(([i,n],x)=>{const b=el('button','',i);b.append(el('span','',n));b.onclick=()=>{tab=x;const p=$('#pill');p.style.scale='1.25 .85';p.style.transform=`translateX(${-100*x}%)`;setTimeout(()=>p.style.scale='1',220);render()};$('nav').append(b)});
+render();
+</script></body></html>
