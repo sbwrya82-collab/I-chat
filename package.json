@@ -1,0 +1,3 @@
+{"name":"glassgap","version":"1.0.0","main":"main.js","description":"offline chat","author":"me",
+"devDependencies":{"electron":"33.4.11","electron-builder":"25.1.8"},
+"build":{"appId":"com.example.glassgap","productName":"GlassGap","files":["main.js","index.html"],"win":{"target":"portable"}}}
